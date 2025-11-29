@@ -1,42 +1,47 @@
-import type { Movie } from "../../types/movie";
-import styles from "./MovieGrid.module.css";
+import css from './MovieGrid.module.css';
+import type { Movie } from '../../types/movie.ts'; 
 
-interface MovieGridProps {
+export interface MovieGridProps {
   movies: Movie[];
   onSelect: (movie: Movie) => void;
 }
 
-const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
+const IMAGE_BASE = 'https://image.tmdb.org/t/p';
+const PLACEHOLDER_URL = '/placeholder.svg';
 
-const PLACEHOLDER = "/placeholder.svg";
+export default function MovieGrid({ movies, onSelect }: MovieGridProps) {
 
-const MovieGrid = ({ movies, onSelect }: MovieGridProps) => {
-  if (!movies.length) return null;
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    e.currentTarget.src = PLACEHOLDER_URL;
+  };
 
   return (
-    <ul className={styles.grid}>
-      {movies.map((movie) => (
-        <li key={movie.id}>
-          <div className={styles.card} onClick={() => onSelect(movie)}>
-            <img
-              className={styles.image}
-              src={
-                movie.poster_path
-                  ? `${IMAGE_BASE_URL}${movie.poster_path}`
-                  : PLACEHOLDER
-              }
-              alt={movie.title}
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.src = PLACEHOLDER;
-              }}
-            />
-            <h2 className={styles.title}>{movie.title}</h2>
-          </div>
-        </li>
-      ))}
+    <ul className={css.grid}>
+      {movies.map(movie => {
+        const imageUrl = movie.poster_path
+          ? `${IMAGE_BASE}/w500${movie.poster_path}`
+          : PLACEHOLDER_URL;
+
+        return (
+          <li key={movie.id}>
+            <div
+              className={css.card}
+              onClick={() => onSelect(movie)}
+              role="button"
+              tabIndex={0}
+            >
+              <img
+                className={css.image}
+                src={imageUrl}
+                alt={movie.title}
+                loading="lazy"
+                onError={handleImageError} 
+              />
+              <h2 className={css.title}>{movie.title}</h2>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
-};
-
-export default MovieGrid;
+}

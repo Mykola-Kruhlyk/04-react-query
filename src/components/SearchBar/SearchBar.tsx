@@ -1,50 +1,48 @@
-import toast from "react-hot-toast";
-import styles from "./SearchBar.module.css";
+import css from './SearchBar.module.css';
+import toast from 'react-hot-toast';
 
-interface SearchBarProps {
+export interface SearchBarProps {
   onSubmit: (query: string) => void;
 }
 
-const SearchBar = ({ onSubmit }: SearchBarProps) => {
-  const handleSubmit = (formData: FormData) => {
-    const value = (formData.get("query") as string)?.trim();
+export default function SearchBar({ onSubmit }: SearchBarProps) {
+  function handleSubmit(formData: FormData) {
+    const query = String(formData.get('query') ?? '').trim();
 
-    if (!value) {
-      toast.error("Please enter your search query.");
+    if (!query) {
+      toast('Please enter your search query.');
       return;
     }
 
-    onSubmit(value);
-  };
+    onSubmit(query);
+  }
 
   return (
-    <header className={styles.header}>
-      <div className={styles.container}>
+    <header className={css.header}>
+      <div className={css.container}>
         <a
-          className={styles.link}
+          className={css.link}
           href="https://www.themoviedb.org/"
           target="_blank"
           rel="noopener noreferrer"
         >
           Powered by TMDB
         </a>
-        <form className={styles.form} action={handleSubmit}>
+
+        <form className={css.form} action={handleSubmit}>
           <input
-            className={styles.input}
+            className={css.input}
             type="text"
             name="query"
             autoComplete="off"
             placeholder="Search movies..."
             autoFocus
-            defaultValue=""
           />
-          <button className={styles.button} type="submit">
+          <button className={css.button} type="submit">
             Search
           </button>
         </form>
       </div>
     </header>
   );
-};
-
-export default SearchBar;
+}

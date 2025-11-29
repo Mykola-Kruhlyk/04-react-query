@@ -1,69 +1,59 @@
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
-import type { Movie } from "../../types/movie";
-import styles from "./MovieModal.module.css";
-
-const modalRoot = document.getElementById("modal-root")!;
-
-const BACKDROP_URL = "https://image.tmdb.org/t/p/original";
-const POSTER_URL = "https://image.tmdb.org/t/p/w500";
-const PLACEHOLDER = "/placeholder.svg";
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import css from './MovieModal.module.css';
+import type { Movie } from '../../types/movie.ts';
 
 interface MovieModalProps {
   movie: Movie;
   onClose: () => void;
 }
 
-const MovieModal = ({ movie, onClose }: MovieModalProps) => {
+const modalRoot = document.getElementById('modal-root') || document.body;
+
+const PLACEHOLDER_URL = 'placeholder.svg';
+
+export default function MovieModal({ movie, onClose }: MovieModalProps) {
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") onClose();
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
     };
 
-    window.addEventListener("keydown", handleEsc);
-    document.body.style.overflow = "hidden";
+    document.addEventListener('keydown', handleEsc);
+    document.body.style.overflow = 'hidden';
 
     return () => {
-      window.removeEventListener("keydown", handleEsc);
-      document.body.style.overflow = "";
+      document.removeEventListener('keydown', handleEsc);
+      document.body.style.overflow = '';
     };
   }, [onClose]);
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>): void => {
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) onClose();
   };
 
-  const imageSrc = movie.backdrop_path
-    ? `${BACKDROP_URL}${movie.backdrop_path}`
-    : movie.poster_path
-    ? `${POSTER_URL}${movie.poster_path}`
-    : PLACEHOLDER;
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    e.currentTarget.src = PLACEHOLDER_URL;
+  };
+
+  const imageUrl = movie.backdrop_path
+    ? `https://image.tmdb.org/t/p/original${movie.backdrop_path}`
+    : PLACEHOLDER_URL;
 
   return createPortal(
-    <div
-      className={styles.backdrop}
-      role="dialog"
-      aria-modal="true"
-      onClick={handleBackdropClick}
-    >
-      <div className={styles.modal}>
-        <button
-          className={styles.closeButton}
-          aria-label="Close modal"
-          onClick={onClose}
-        >
+    <div className={css.backdrop} role="dialog" aria-modal="true" onClick={handleBackdropClick}>
+      <div className={css.modal}>
+        <button className={css.closeButton} onClick={onClose} aria-label="Close modal">
           &times;
         </button>
+
         <img
-          className={styles.image}
-          src={imageSrc}
+          src={imageUrl}
           alt={movie.title}
-          loading="lazy"
-          onError={(e) => {
-            e.currentTarget.src = PLACEHOLDER;
-          }}
+          className={css.image}
+          onError={handleImageError}
         />
-        <div className={styles.content}>
+
+        <div className={css.content}>
           <h2>{movie.title}</h2>
           <p>{movie.overview}</p>
           <p>
@@ -77,7 +67,4 @@ const MovieModal = ({ movie, onClose }: MovieModalProps) => {
     </div>,
     modalRoot
   );
-};
-
-
-export default MovieModal;
+}

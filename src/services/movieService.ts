@@ -1,24 +1,36 @@
-import type { Movie } from "../types/movie";
-import { api } from "./api";
 
-interface FetchMoviesResponse {
+import axios from 'axios';
+import type { Movie } from '../types/movie';
+
+export interface TMDBSearchResponse {
+  page: number;
   results: Movie[];
+  total_pages: number;
   total_results: number;
 }
-interface MoviesResult {
-  movies: Movie[];
-  totalResults: number;
-}
 
-const fetchMovies = async (query: string): Promise<MoviesResult> => {
-  const { data } = await api.get<FetchMoviesResponse>("/search/movie", {
-    params: { query },
+const TMDB = axios.create({
+  baseURL: 'https://api.themoviedb.org/3',
+});
+
+const token = import.meta.env.VITE_TMDB_TOKEN as string;
+
+export async function fetchMovies(query: string, page: number): Promise<TMDBSearchResponse> {
+  if (!token) {
+    throw new Error('VITE_TMDB_TOKEN is missing');
+  }
+
+  const { data } = await TMDB.get<TMDBSearchResponse>('/search/movie', {
+    params: {
+      query,
+      include_adult: false,
+      language: 'en-US',
+      page,
+    },
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
 
-  return {
-    movies: data.results,
-    totalResults: data.total_results,
-  };
-};
-
-export default  fetchMovies;
+  return data;
+}
